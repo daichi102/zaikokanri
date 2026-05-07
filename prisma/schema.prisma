@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  sku           String   @unique
+  category      String?
+  quantity      Int      @default(0)
+  minQuantity   Int      @default(5)
+  unitPrice     Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  movements     InventoryMovement[]
+  barcodes      ProductBarcode[]
+}
+
+model InventoryMovement {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id])
+  movementType String
+  quantity     Int
+  note         String?
+  source       String   @default("manual")
+  rawCode      String?
+  operatorName String?
+  createdAt    DateTime @default(now())
+}
+
+model ProductBarcode {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  code      String   @unique
+  label     String?
+  createdAt DateTime @default(now())
+}
+
+model ScanLog {
+  id           String   @id @default(cuid())
+  rawCode      String
+  normalized   String
+  movementType String
+  quantity     Int
+  status       String
+  message      String?
+  createdAt    DateTime @default(now())
+}
